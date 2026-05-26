@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#020812" />
+  <title>AFRICA FIRST ASSIST | Code 513</title>
+
+  <style>
+    :root {
+      --bg: #01050d;
+      --cyan: #39caff;
+      --green: #35ff9a;
+      --red: #ff315d;
+      --text: #e8fbff;
+      --border: rgba(103, 222, 255, 0.42);
+      --vh: 1vh;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      height: 100dvh;
+      height: calc(var(--vh) * 100);
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 22%, rgba(27, 168, 255, 0.22), transparent 36%),
+        radial-gradient(circle at 10% 90%, rgba(0, 98, 255, 0.14), transparent 30%),
+        linear-gradient(180deg, #01030a 0%, #020c19 55%, #01030a 100%);
+    }
+
+    .scan {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.38;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255,255,255,0.025) 0,
+        rgba(255,255,255,0.025) 1px,
+        transparent 1px,
+        transparent 5px
+      );
+    }
+
+    .page {
+      position: relative;
+      z-index: 5;
+      width: 100vw;
+      height: 100dvh;
+      height: calc(var(--vh) * 100);
+      display: grid;
+      place-items: center;
+      padding: 12px;
+    }
+
+    .panel {
+      width: min(94vw, 410px);
+      padding: clamp(14px, 4vw, 20px);
+      border-radius: 26px;
+      border: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(72, 213, 255, 0.20), transparent 42%),
+        linear-gradient(145deg, rgba(12, 47, 78, 0.82), rgba(2, 8, 18, 0.96));
+      box-shadow:
+        0 18px 52px rgba(0,0,0,0.75),
+        0 0 38px rgba(29,184,255,0.30),
+        inset 0 1px 0 rgba(255,255,255,0.15);
+    }
+
+    .brand {
+      text-align: center;
+      font-size: clamp(1rem, 5.8vw, 1.55rem);
+      line-height: 1;
+      font-weight: 1000;
+      letter-spacing: 0.12em;
+      color: #e9fbff;
+      text-shadow:
+        0 0 10px rgba(103, 222, 255, 0.95),
+        0 0 28px rgba(57, 202, 255, 0.58);
+      margin-bottom: 9px;
+    }
+
+    .eyebrow {
+      width: fit-content;
+      margin: 0 auto 9px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(95,216,255,0.28);
+      background: rgba(3,18,35,0.55);
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(218,247,255,0.78);
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 14px var(--green);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      text-align: center;
+      font-size: clamp(1.25rem, 7vw, 1.9rem);
+      line-height: 1;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      text-shadow: 0 0 20px rgba(57,202,255,0.65);
+    }
+
+    .display {
+      height: clamp(55px, 12vh, 78px);
+      display: grid;
+      place-items: center;
+      margin-bottom: 9px;
+      border-radius: 18px;
+      border: 1px solid rgba(109,223,255,0.36);
+      background:
+        radial-gradient(circle at 50% 10%, rgba(58,205,255,0.18), transparent 55%),
+        rgba(0,8,18,0.84);
+      box-shadow:
+        inset 0 0 26px rgba(29,190,255,0.13),
+        0 0 22px rgba(31,177,255,0.14);
+    }
+
+    .code {
+      min-height: 1.1em;
+      padding-left: 0.18em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: clamp(1.75rem, 11vw, 3.1rem);
+      font-weight: 950;
+      letter-spacing: 0.18em;
+      color: #d8f9ff;
+      text-shadow:
+        0 0 9px rgba(89,221,255,0.95),
+        0 0 26px rgba(57,202,255,0.42);
+    }
+
+    .code.empty::after {
+      content: "___";
+      color: rgba(218,249,255,0.22);
+    }
+
+    .status {
+      min-height: 28px;
+      display: grid;
+      place-items: center;
+      margin: 5px 0 11px;
+      font-size: clamp(0.72rem, 3.2vw, 0.88rem);
+      font-weight: 950;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .status.ok {
+      color: var(--green);
+      text-shadow: 0 0 15px rgba(53,255,154,0.95);
+    }
+
+    .status.error {
+      color: var(--red);
+      text-shadow: 0 0 14px rgba(255,49,93,0.95);
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(9px, 2.8vw, 14px);
+      width: min(100%, 330px);
+      margin: 0 auto;
+    }
+
+    .key,
+    .spacer {
+      width: clamp(50px, 20vw, 76px);
+      height: clamp(50px, 20vw, 76px);
+      justify-self: center;
+    }
+
+    .spacer {
+      pointer-events: none;
+    }
+
+    .key {
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+      color: #e8fbff;
+      font-size: clamp(1.05rem, 5.6vw, 1.55rem);
+      font-weight: 950;
+      background:
+        radial-gradient(circle at 34% 24%, rgba(255,255,255,0.24), transparent 18%),
+        radial-gradient(circle at 50% 75%, rgba(6,119,190,0.68), transparent 62%),
+        linear-gradient(145deg, rgba(28,78,119,0.96), rgba(1,14,29,0.98));
+      box-shadow:
+        0 8px 0 rgba(0,24,48,0.95),
+        0 15px 28px rgba(0,0,0,0.43),
+        0 0 19px rgba(55,203,255,0.30),
+        inset 0 1px 2px rgba(255,255,255,0.23),
+        inset 0 -13px 22px rgba(0,0,0,0.34);
+      touch-action: manipulation;
+    }
+
+    .key:active,
+    .key.pressed {
+      transform: translateY(6px) scale(0.97);
+      filter: brightness(1.2);
+      box-shadow:
+        0 2px 0 rgba(0,24,48,0.95),
+        0 8px 16px rgba(0,0,0,0.50),
+        0 0 27px rgba(67,211,255,0.52),
+        inset 0 1px 2px rgba(255,255,255,0.2),
+        inset 0 -8px 16px rgba(0,0,0,0.39);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 9px;
+      margin-top: 20px;
+    }
+
+    .action {
+      min-height: clamp(45px, 8.2vh, 56px);
+      border: 1px solid rgba(105,225,255,0.43);
+      border-radius: 16px;
+      cursor: pointer;
+      color: #e8fbff;
+      font-size: clamp(0.68rem, 3vw, 0.82rem);
+      font-weight: 950;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      background:
+        linear-gradient(145deg, rgba(5,94,151,0.92), rgba(2,14,30,0.96));
+      box-shadow:
+        0 7px 0 rgba(0,23,45,0.95),
+        0 0 23px rgba(38,190,255,0.21),
+        inset 0 1px 0 rgba(255,255,255,0.15);
+      touch-action: manipulation;
+    }
+
+    .action:active,
+    .action.pressed {
+      transform: translateY(6px);
+      filter: brightness(1.2);
+      box-shadow:
+        0 2px 0 rgba(0,23,45,0.95),
+        0 0 28px rgba(38,190,255,0.35),
+        inset 0 1px 0 rgba(255,255,255,0.15);
+    }
+
+    .clear {
+      border-color: rgba(255,255,255,0.18);
+      color: rgba(230,248,255,0.88);
+      background: linear-gradient(145deg, rgba(32,53,71,0.9), rgba(5,10,19,0.96));
+    }
+
+    @media (max-height: 680px) {
+      .panel { padding: 11px; }
+      .brand { font-size: clamp(0.9rem, 4.8vw, 1.25rem); }
+      h1 { font-size: clamp(1.05rem, 5.8vw, 1.45rem); margin-bottom: 8px; }
+      .display { height: 48px; }
+      .status { min-height: 22px; margin: 4px 0 8px; }
+      .key,
+      .spacer { width: clamp(43px, 16.8vw, 60px); height: clamp(43px, 16.8vw, 60px); }
+      .actions { margin-top: 13px; }
+      .action { min-height: 40px; }
+      .eyebrow { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="matrix" aria-hidden="true"></canvas>
+  <div class="scan" aria-hidden="true"></div>
+
+  <main class="page">
+    <section class="panel">
+      <div class="brand">AFRICA FIRST ASSIST</div>
+      <div class="eyebrow">Canal sécurisé actif</div>
+      <h1>ACCÈS MISSION</h1>
+
+      <div class="display">
+        <div class="code empty" id="codeDisplay"></div>
+      </div>
+
+      <div class="status" id="status"></div>
+
+      <div class="keypad">
+        <button class="key" type="button" onclick="press('1', this)">1</button>
+        <button class="key" type="button" onclick="press('2', this)">2</button>
+        <button class="key" type="button" onclick="press('3', this)">3</button>
+        <button class="key" type="button" onclick="press('4', this)">4</button>
+        <button class="key" type="button" onclick="press('5', this)">5</button>
+        <button class="key" type="button" onclick="press('6', this)">6</button>
+        <button class="key" type="button" onclick="press('7', this)">7</button>
+        <button class="key" type="button" onclick="press('8', this)">8</button>
+        <button class="key" type="button" onclick="press('9', this)">9</button>
+        <div class="spacer"></div>
+        <button class="key" type="button" onclick="press('0', this)">0</button>
+        <div class="spacer"></div>
+      </div>
+
+      <div class="actions">
+        <button class="action" type="button" onclick="validateCode(this)">VALIDER</button>
+        <button class="action clear" type="button" onclick="resetCode(this)">EFFACER</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CORRECT_CODE = "513";
+    const REDIRECT_URL = "https://view.page/p/xV3kNH";
+    let code = "";
+    let audioCtx = null;
+    let musicStarted = false;
+    let musicGain = null;
+
+    const display = document.getElementById("codeDisplay");
+    const statusEl = document.getElementById("status");
+
+    function setVH() {
+      document.documentElement.style.setProperty("--vh", `${window.innerHeight * 0.01}px`);
+    }
+
+    setVH();
+    window.addEventListener("resize", setVH);
+
+    function updateDisplay() {
+      display.textContent = code;
+      display.classList.toggle("empty", code.length === 0);
+    }
+
+    function animateButton(button) {
+      if (!button) return;
+      button.classList.add("pressed");
+      setTimeout(() => button.classList.remove("pressed"), 120);
+    }
+
+    function clearStatus() {
+      statusEl.textContent = "";
+      statusEl.className = "status";
+    }
+
+    function cleanForNewAttempt() {
+      code = "";
+      clearStatus();
+      updateDisplay();
+    }
+
+    function press(digit, button) {
+      if (code.length >= 3 || statusEl.classList.contains("error")) {
+        cleanForNewAttempt();
+      }
+
+      code += digit;
+      updateDisplay();
+      animateButton(button);
+      startSpyMusic();
+      playTone("digit");
+      vibrate(12);
+    }
+
+    function resetCode(button) {
+      cleanForNewAttempt();
+      animateButton(button);
+      startSpyMusic();
+      playTone("clear");
+      vibrate(12);
+    }
+
+    function validateCode(button) {
+      animateButton(button);
+      startSpyMusic();
+      playTone("validate");
+
+      if (code === CORRECT_CODE) {
+        statusEl.textContent = "CODE SÉCURISÉ";
+        statusEl.className = "status ok";
+        playTone("success");
+        vibrate([20, 30, 40]);
+        window.location.href = REDIRECT_URL;
+        return;
+      }
+
+      statusEl.textContent = "CODE ERRONÉ";
+      statusEl.className = "status error";
+      code = "";
+      updateDisplay();
+      playTone("error");
+      vibrate([30, 20, 30]);
+
+      setTimeout(() => {
+        location.reload();
+      }, 650);
+    }
+
+    function vibrate(pattern) {
+      if ("vibrate" in navigator) navigator.vibrate(pattern);
+    }
+
+    function getAudioContext() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSimpleNote(freq, start, duration, volume, type = "sine") {
+      const ctx = getAudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      osc.connect(gain);
+      gain.connect(musicGain || ctx.destination);
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    }
+
+    function startSpyMusic() {
+      if (musicStarted) return;
+
+      try {
+        const ctx = getAudioContext();
+        musicStarted = true;
+        musicGain = ctx.createGain();
+        musicGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        musicGain.gain.exponentialRampToValueAtTime(0.75, ctx.currentTime + 0.7);
+        musicGain.connect(ctx.destination);
+
+        const bass = [110, 110, 130.81, 110, 146.83, 130.81, 110, 98];
+        const lead = [440, 523.25, 493.88, 392, 440, 587.33, 523.25, 493.88];
+        let step = 0;
+
+        function scheduleBar() {
+          const now = ctx.currentTime + 0.04;
+          for (let i = 0; i < 8; i++) {
+            const t = now + i * 0.22;
+            playSimpleNote(bass[(step + i) % bass.length], t, 0.16, 0.11, "triangle");
+            if (i % 2 === 1) playSimpleNote(lead[(step + i) % lead.length], t + 0.02, 0.11, 0.055, "sine");
+          }
+          step = (step + 1) % bass.length;
+        }
+
+        scheduleBar();
+        setInterval(scheduleBar, 1700);
+      } catch (e) {}
+    }
+
+    function playTone(type) {
+      try {
+        const ctx = getAudioContext();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        let f1 = 760, f2 = 980, duration = 0.06, volume = 0.045, wave = "triangle";
+
+        if (type === "clear") { f1 = 420; f2 = 280; duration = 0.08; }
+        if (type === "validate") { f1 = 520; f2 = 820; duration = 0.09; }
+        if (type === "success") { f1 = 720; f2 = 1320; duration = 0.18; volume = 0.07; wave = "sine"; }
+        if (type === "error") { f1 = 180; f2 = 92; duration = 0.20; volume = 0.075; wave = "sawtooth"; }
+
+        osc.type = wave;
+        osc.frequency.setValueAtTime(f1, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, f2), now + duration);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    const canvas = document.getElementById("matrix");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*+-=/<>[]{}?∆ΩλψΣ░▒▓";
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let layers = [];
+
+    function makeLayer(fontSize, speed, alpha, blur, hueShift) {
+      const columns = Math.ceil(width / fontSize);
+      return {
+        fontSize,
+        speed,
+        alpha,
+        blur,
+        hueShift,
+        columns,
+        drops: Array.from({ length: columns }, () => Math.random() * -height / fontSize),
+        offsets: Array.from({ length: columns }, () => Math.random() * 1000)
+      };
+    }
+
+    function resizeCanvas() {
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = window.innerWidth;
+      height = window.innerHeight;
+
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      layers = [
+        makeLayer(26, 0.36, 0.34, 2, 0),
+        makeLayer(19, 0.72, 0.60, 4, 18),
+        makeLayer(14, 1.18, 0.88, 7, 34)
+      ];
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    let last = 0;
+
+    function draw(time) {
+      requestAnimationFrame(draw);
+      if (time - last < 34) return;
+      last = time;
+
+      ctx.fillStyle = "rgba(1, 5, 12, 0.11)";
+      ctx.fillRect(0, 0, width, height);
+
+      for (const layer of layers) {
+        ctx.font = `${layer.fontSize}px ui-monospace, Menlo, Consolas, monospace`;
+        ctx.textAlign = "center";
+
+        for (let i = 0; i < layer.columns; i++) {
+          const x = i * layer.fontSize + layer.fontSize / 2;
+          const y = layer.drops[i] * layer.fontSize;
+          const char = chars[Math.floor(Math.random() * chars.length)];
+          const alpha = Math.max(0.07, Math.min(layer.alpha * (0.5 + Math.random() * 0.45), 0.95));
+          const hue = 198 + layer.hueShift;
+
+          ctx.shadowBlur = layer.blur;
+          ctx.shadowColor = `hsla(${hue}, 100%, 60%, ${alpha})`;
+          ctx.fillStyle = `hsla(${hue}, 100%, 70%, ${alpha})`;
+          ctx.fillText(char, x, y);
+
+          layer.drops[i] += layer.speed;
+          if (y > height + Math.random() * 500) layer.drops[i] = Math.random() * -35;
+        }
+      }
+
+      ctx.shadowBlur = 0;
+    }
+
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>
